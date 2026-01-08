@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Happy Birthday 💖</title>
+<style>
+  /* Basic reset & body style */
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0; 
+    background: linear-gradient(180deg, #ffd1dc, #fff);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    position: relative;
+  }
+
+  /* Lock screen styles */
+  #lockScreen {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(180deg, #ffb6c1, #fff);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+  }
+  #lockScreen h2 {
+    margin-bottom: 10px;
+    color: #ff2e63;
+    font-weight: 700;
+  }
+  #lockScreen input {
+    padding: 12px 18px;
+    font-size: 16px;
+    border-radius: 25px;
+    border: 1px solid #ff2e63;
+    outline: none;
+    text-align: center;
+  }
+  #lockScreen button {
+    margin-top: 15px;
+    padding: 12px 28px;
+    border-radius: 25px;
+    border: none;
+    background-color: #ff2e63;
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 6px 12px rgba(255,46,99,0.6);
+    transition: background-color 0.3s ease;
+  }
+  #lockScreen button:hover {
+    background-color: #e12556;
+  }
+  #error {
+    margin-top: 10px;
+    color: #cc0044;
+    font-weight: 600;
+  }
+
+  /* Countdown overlay */
+  #countdownOverlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(255, 209, 220, 0.95);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    font-size: 90px;
+    font-weight: 900;
+    color: #ff2e63;
+    z-index: 9998;
+    user-select: none;
+    animation: fadeIn 0.4s ease;
+  }
+
+  /* Card container */
+  .card {
+    width: 92%;
+    max-width: 400px;
+    background: white;
+    border-radius: 22px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    padding: 20px;
+    text-align: center;
+    max-height: 85vh;
+    overflow-y: auto;
+    display: none;
+    flex-direction: column;
+    animation: pop 1s ease forwards;
+  }
+
+  /* Birthday image */
+  .card img {
+    width: 100%;
+    max-height: 250px; /* <-- fixed height */
+    border-radius: 20px;
+    margin-bottom: 15px;
+    animation: moveUp 1.5s ease forwards;
+    object-fit: contain; /* <-- prevent cropping */
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* Header */
+  h1 {
+    color: #ff2e63;
+    font-size: 26px;
+    margin-bottom: 8px;
+  }
+
+  /* Text message */
+  #text {
+    font-size: 16px;
+    color: #444;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    margin-bottom: 20px;
+    min-height: 120px;
+  }
+
+  /* Tap message */
+  .tap {
+    font-size: 13px;
+    color: #777;
+    margin-top: 8px;
+  }
+
+  /* Hearts floating (fireworks) */
+  .heart {
+    position: absolute;
+    font-size: 24px;
+    animation: fall linear forwards;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  @keyframes fall {
+    0% {
+      transform: translateY(-40px) scale(1) rotate(0deg);
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(100vh) scale(1.5) rotate(360deg);
+      opacity: 0;
+    }
+  }
+
+  @keyframes pop {
+    from { transform: scale(0.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  @keyframes moveUp {
+    from { transform: translateY(50px); }
+    to { transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from {opacity: 0;}
+    to {opacity: 1;}
+  }
+</style>
+</head>
+<body>
+
+<!-- LOCK SCREEN -->
+<div id="lockScreen">
+  <h2>🔒 Enter the Secret Password</h2>
+  <input type="password" id="pass" placeholder="Enter password" autocomplete="off" />
+  <button onclick="unlock()">Unlock 💖</button>
+  <div id="error"></div>
+</div>
+
+<!-- COUNTDOWN OVERLAY -->
+<div id="countdownOverlay"></div>
+
+<!-- CARD -->
+<div class="card" id="card">
+  <img src="photo.jpg" alt="Birthday Girl 💖" />
+  <h1>Happy Birthday Debjani 🎂💖</h1>
+  <div id="text"></div>
+  <div class="tap">👆 Tap anywhere to start hearts</div>
+</div>
+
+<!-- ROMANTIC MUSIC -->
+<audio id="music" loop>
+  <source src="https://cdn.pixabay.com/download/audio/2021/10/25/audio_0938a3a116.mp3?filename=romantic-guitar-7146.mp3" type="audio/mpeg" />
+  Your browser does not support the audio element.
+</audio>
+
+<script>
+  // Password and message
+  const correctPassword = "debjani";
+  const message = `Some people look beautiful…
+Some people look magical…
+
+And then there’s you ✨😌
+
+Still cute.
+Still dangerous.
+Still making hearts skip beats ❤️
+
+May your life be full of smiles,
+your dreams come true,
+and may this smile of yours
+always stay the same 💖`;
+
+  // Elements
+  const lockScreen = document.getElementById("lockScreen");
+  const card = document.getElementById("card");
+  const errorDiv = document.getElementById("error");
+  const countdownOverlay = document.getElementById("countdownOverlay");
+  const textDiv = document.getElementById("text");
+  const music = document.getElementById("music");
+
+  // Password unlock
+  function unlock() {
+    const input = document.getElementById("pass");
+    if(input.value.trim().toLowerCase() === correctPassword) {
+      errorDiv.innerText = "";
+      lockScreen.style.display = "none";
+      startCountdown();
+    } else {
+      errorDiv.innerText = "Wrong password 💔";
+    }
+  }
+
+  // 3-2-1 Countdown
+  let countdownNumber = 3;
+  function startCountdown() {
+    countdownOverlay.style.display = "flex";
+    countdownOverlay.innerText = countdownNumber;
+    const interval = setInterval(() => {
+      countdownNumber--;
+      if(countdownNumber > 0) {
+        countdownOverlay.innerText = countdownNumber;
+      } else {
+        clearInterval(interval);
+        countdownOverlay.innerText = "🎉 Happy Birthday 💖";
+        setTimeout(() => {
+          countdownOverlay.style.display = "none";
+          showCard();
+        }, 1500);
+      }
+    }, 1000);
+  }
+
+  // Show card and start animations + music
+  function showCard() {
+    card.style.display = "flex";
+    startTyping();
+    startHeartRain();
+    startMusic();
+  }
+
+  // Typing effect for message
+  let i = 0;
+  function startTyping() {
+    textDiv.innerText = "";
+    function type() {
+      if (i < message.length) {
+        textDiv.innerText += message.charAt(i++);
+        setTimeout(type, 45);
+      }
+    }
+    i = 0;
+    type();
+  }
+
+  // Heart rain + fireworks effect
+  function startHeartRain() {
+    const colors = ["#ff2e63", "#ff6f91", "#ff94c2", "#ffb3c1"];
+    setInterval(() => {
+      const heart = document.createElement("div");
+      heart.className = "heart";
+      heart.style.color = colors[Math.floor(Math.random() * colors.length)];
+      heart.innerText = "❤️";
+
+      heart.style.left = Math.random() * window.innerWidth + "px";
+      heart.style.fontSize = (Math.random() * 24 + 16) + "px";
+      heart.style.animationDuration = (Math.random() * 3 + 3) + "s";
+
+      document.body.appendChild(heart);
+
+      setTimeout(() => {
+        heart.remove();
+      }, 6000);
+    }, 350);
+  }
+
+  // Start romantic background music safely (must be user initiated)
+  function startMusic() {
+    music.volume = 0.3;
+    music.play().catch(() => {
+      // Some browsers require user interaction
+      console.log("Music play prevented. User interaction required.");
+    });
+  }
+
+  // Optional: Start heart rain on tap on card (mobile friendly)
+  card.addEventListener("click", () => {
+    // Already started on unlock; optional logic if needed
+  });
+
+</script>
+</body>
+</html>
